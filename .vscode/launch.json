@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Pytest Debug",
+            "type": "python",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "tests/test_resume_upload.py",
+                "-v",
+                "-s"
+            ],
+            "justMyCode": false
+        }
+    ]
+}
