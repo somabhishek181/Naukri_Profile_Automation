@@ -2,12 +2,6 @@ import os
 from pathlib import Path
 
 import pytest
-from dotenv import load_dotenv
-
-from pages.LoginPage import LoginPage
-from pages.ProfilePage import ProfilePage
-
-load_dotenv(Path(__file__).resolve().parents[1] / "my_data.env")
 
 
 def _required_environment_variable(name):
@@ -20,9 +14,8 @@ def _required_environment_variable(name):
     return value
 
 
-def test_naukri_resume_upload(driver):
-    username = _required_environment_variable("NAUKRI_USERNAME")
-    password = _required_environment_variable("NAUKRI_PASSWORD")
+@pytest.mark.resume_upload
+def test_naukri_resume_upload(naukri_profile):
     resume_path = Path(
         _required_environment_variable("NAUKRI_RESUME_PATH")
     ).expanduser()
@@ -30,12 +23,15 @@ def test_naukri_resume_upload(driver):
     if not resume_path.is_file():
         pytest.fail(f"Resume file does not exist: {resume_path}")
 
-    LoginPage(driver).login(username, password)
+    naukri_profile.upload_resume(resume_path)
 
-    profile_page = ProfilePage(driver)
-    profile_page.open_profile()
-    profile_page.upload_resume(resume_path)
-
-    assert profile_page.resume_filename_is_visible(resume_path.name), (
+    assert naukri_profile.resume_filename_is_visible(resume_path.name), (
         f"Resume filename {resume_path.name!r} did not appear on the profile page."
+    )
+
+
+@pytest.mark.key_skills
+def test_naukri_key_skills_update(naukri_profile):
+    assert naukri_profile.update_key_skills("Automation Testing"), (
+        "'Automation Testing' was not visible in the profile after saving."
     )

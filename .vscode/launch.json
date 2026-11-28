@@ -9,7 +9,9 @@
             "args": [
                 "tests/test_resume_upload.py",
                 "-v",
-                "-s"
+                "-s",
+                "--html=report.html",
+                "--self-contained-html"
             ],
             "justMyCode": false
         }

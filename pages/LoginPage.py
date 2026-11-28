@@ -1,4 +1,7 @@
+from urllib.parse import urlparse
+
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -8,7 +11,7 @@ class LoginPage:
 
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, 20)
+        self.wait = WebDriverWait(driver, 60)
 
     def login(self, username, password):
         self.driver.get(self.URL)
@@ -31,3 +34,15 @@ class LoginPage:
                 (By.XPATH, "//button[normalize-space()='Login']")
             )
         ).click()
+        try:
+            self.wait.until(
+                lambda driver: urlparse(driver.current_url).path.casefold()
+                not in ("/nlogin", "/nlogin/login"),
+                "Login did not complete. Check credentials and complete any "
+                "OTP or CAPTCHA challenge.",
+            )
+        except TimeoutException as exc:
+            raise TimeoutException(
+                "Naukri login did not complete. Check credentials and complete "
+                f"any OTP or CAPTCHA challenge. Current URL: {self.driver.current_url}"
+            ) from exc
