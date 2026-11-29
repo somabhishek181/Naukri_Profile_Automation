@@ -4,11 +4,17 @@ pipeline {
     options {
         disableConcurrentBuilds()
     }
+    environment {
+        PYTHON = 'C:\\Program Files\\Python313\\python.exe'
+    }
 
     stages {
         stage('Create Python environment') {
             steps {
-                bat 'py -3 -m venv .venv'
+                bat '''
+                    "%PYTHON%" -m venv .venv
+                    .venv\\Scripts\\python.exe --version
+                '''
             }
         }
 
@@ -42,7 +48,7 @@ pipeline {
     post {
         always {
             junit allowEmptyResults: true, testResults: 'junit.xml'
-            archiveArtifacts allowEmptyArchive: true, artifacts: 'report.html'
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'report.html,junit.xml'
         }
     }
 }
